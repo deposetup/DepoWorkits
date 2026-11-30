@@ -12,6 +12,8 @@ return [
     'pts_gonderim' => env('ITS_PTS_GONDERIM', false),
     'whatsapp' => env('SUPPORT_WHATSAPP', ''),
     // Paydaş (depo) listesi değişiklik bildirimlerinin gideceği adres.
+    // Harici uygulamaların (örn. app.depowork.com.tr) ilaç adı sorgusu için API anahtarı. Boşsa API kapalıdır.
+    'ilac_api_anahtari' => env('ILAC_API_ANAHTARI'),
     'bildirim_eposta' => env('ITS_BILDIRIM_EPOSTA', 'halilguler@deposetup.com.tr'),
     'max_hatali_giris' => 5,
     'kilit_dakika' => 15,
