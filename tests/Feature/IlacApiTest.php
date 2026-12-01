@@ -48,4 +48,16 @@ class IlacApiTest extends TestCase
         $this->postJson('/api/v1/ilac-sorgu', ['kodlar' => []], $this->h())->assertStatus(422);
         $this->postJson('/api/v1/ilac-sorgu', [], $this->h())->assertStatus(422);
     }
+
+    public function test_gtin_ile_sorgu_ve_fiyat_listesi_adi_oncelikli(): void
+    {
+        config(['its.ilac_api_anahtari' => 'gizli-anahtar']);
+        IlacRecete::create(['gtin' => '08699617650153', 'ad' => 'RECETE ADI', 'recete_tipi' => 'Kırmızı']);
+        IlacRecete::create(['gtin' => '08699617650160', 'ad' => 'SADECE RECETEDE', 'recete_tipi' => 'Beyaz']);
+        \App\Models\IlacFiyat::create(['gtin' => '08699617650153', 'ad' => 'FIYAT LISTESI ADI']);
+        $r = $this->postJson('/api/v1/ilac-sorgu', ['gtinler' => ['8699617650153', '08699617650160', '123', '09999999999999']], $this->h())->assertOk();
+        $r->assertJsonPath('sonuclar.0.gtin', '08699617650153')->assertJsonPath('sonuclar.0.ad', 'FIYAT LISTESI ADI')
+            ->assertJsonPath('sonuclar.1.ad', 'SADECE RECETEDE')->assertJsonPath('sonuclar.2.hata', 'Geçersiz GTIN.')
+            ->assertJsonPath('sonuclar.3.ad', null)->assertJsonPath('sonuclar.3.hata', null);
+    }
 }
