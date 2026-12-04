@@ -199,7 +199,7 @@ class PtsController extends Controller
 
         return \App\Support\XlsxYazici::indir('pts-paket-'.$paket->transfer_id.'.xlsx',
             ['GTIN', 'Seri No', 'Parti', 'SKT', 'Karekod'],
-            array_map(fn ($u) => [$u['gtin'], $u['sn'], $u['bn'], $u['xd'], '(01)'.$u['gtin'].'(21)'.$u['sn'].($u['bn'] ? '(10)'.$u['bn'] : '').($u['xd'] ? '(17)'.date('ymd', strtotime($u['xd'])) : '')], $urunler),
+            array_map(fn ($u) => [$u['gtin'], $u['sn'], $u['bn'], $u['xd'], '01'.$u['gtin'].'21'.$u['sn'].($u['bn'] ? '10'.$u['bn'] : '').($u['xd'] ? '17'.date('ymd', strtotime($u['xd'])) : '')], $urunler),
             'PTS Paketi');
     }
 
