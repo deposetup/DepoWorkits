@@ -20,6 +20,18 @@ class PtsController extends Controller
             'sadece_alinmayan' => 'nullable|boolean',
         ]);
 
+        // Kullanıcı paketten geri döndüğünde aynı sorgu ekranı korunur; "Temizle" ile sıfırlanır.
+        if ($request->boolean('temizle')) {
+            $request->session()->forget('pts_sorgu');
+
+            return redirect()->route('pts');
+        }
+        if ($request->hasAny(['baslangic', 'bitis'])) {
+            $request->session()->put('pts_sorgu', $request->only(['baslangic', 'bitis', 'kaynak_gln', 'sadece_alinmayan']));
+        } elseif (! $request->query() && ($kayitli = $request->session()->get('pts_sorgu'))) {
+            return redirect()->route('pts', $kayitli);
+        }
+
         $sonuc = null;
         $hata = null;
         if ($request->hasAny(['baslangic', 'bitis'])) {
@@ -51,7 +63,15 @@ class PtsController extends Controller
             $paydasAdlari = \App\Support\PaydasAdi::coz($cariDegil, $request->user()->tenant, $its);
         }
 
-        return view('pts.index', ['sonuc' => $sonuc, 'hata' => $hata, 'paydasAdlari' => $paydasAdlari]);
+        // Daha önce mal alımı yapılmış / başlanmış paketler işaretlenir.
+        $paketDurum = [];
+        if (is_array($sonuc) && $sonuc) {
+            $paketDurum = PtsPaketi::where('tenant_id', $request->user()->tenant_id)
+                ->whereIn('transfer_id', array_column($sonuc, 'transferId'))
+                ->get(['id', 'transfer_id', 'durum', 'ilerleme', 'updated_at'])->keyBy('transfer_id')->all();
+        }
+
+        return view('pts.index', ['sonuc' => $sonuc, 'hata' => $hata, 'paydasAdlari' => $paydasAdlari, 'paketDurum' => $paketDurum]);
     }
 
     /** Paketi İTS'ten indirir, saklar ve önizlemeye yönlendirir (kılavuz §43; mal kabul sayılmaz). */
