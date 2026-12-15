@@ -293,7 +293,7 @@ class StokController extends Controller
             'aciklama' => 'nullable|string|max:255',
         ], ['secili.required' => 'Önce listeden ürün seçin.']);
         $sarfMi = in_array($v['tur'], ['sarf', 'sarf_iptal'], true);
-        $azami = $sarfMi ? StokServisi::SARF_AZAMI : 100;
+        $azami = ($sarfMi || in_array($v['tur'], ['deaktive', 'deaktive_iptal'], true)) ? StokServisi::SARF_AZAMI : 100;
         if (count($v['secili']) > $azami) {
             $mesaj = 'Tek seferde en fazla '.$azami.' ürün için bildirim yapılabilir; seçiminizi '.$azami.' ve altına indirin.';
 
