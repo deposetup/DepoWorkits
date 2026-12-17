@@ -57,12 +57,35 @@ class DurumController extends Controller
         $sonuc = null;
         if ($urunler) {
             try {
-                $sonuc = array_map(fn ($r) => $r + ['aciklama' => ItsHata::basarili($r['uc']) ? 'Sorun yok' : (ItsHata::aciklama($r['uc']) ?? 'Bilinmeyen kod')], $its->durumSorgula($request->user()->tenant, $urunler));
+                $girdi = [];
+                foreach ($urunler as $u) { $girdi[$u['gtin'].'/'.$u['sn']] = $u; }
+                $sonuc = array_map(function ($r) use ($girdi) {
+                    $u = $girdi[($r['gtin'] ?? '').'/'.($r['sn'] ?? '')] ?? [];
+                    $kod = '01'.$r['gtin'].(($u['xd'] ?? null) ? '17'.date('ymd', strtotime($u['xd'])) : '').(($u['bn'] ?? null) ? '10'.$u['bn'] : '').'21'.$r['sn'];
+
+                    return $r + ['aciklama' => ItsHata::basarili($r['uc']) ? 'Sorun yok' : (ItsHata::aciklama($r['uc']) ?? 'Bilinmeyen kod'), 'karekod' => $kod];
+                }, $its->durumSorgula($request->user()->tenant, $urunler));
             } catch (\Throwable $e) {
                 $hatalar[] = $e->getMessage();
             }
         }
 
         return view('durum.index', ['sonuc' => $sonuc, 'hatalar' => $hatalar, 'baslik' => $baslik]);
+    }
+
+    /** Sorgu sonucunu Excel'e aktarır (tüm satırlar; karekod tek satır, parantezsiz). */
+    public function excel(Request $request)
+    {
+        $v = $request->validate(['veri' => 'required|string|max:3000000']);
+        $satirlar = json_decode($v['veri'], true);
+        abort_unless(is_array($satirlar), 422);
+        $adlar = \App\Support\IlacAdlari::harita();
+
+        return \App\Support\XlsxYazici::indir('urun-durum-'.now()->format('Ymd-His').'.xlsx',
+            ['Sıra', 'İlaç', 'GTIN', 'Seri', 'Karekod', 'Durum', 'Kod', 'Son Sahip (GLN1)', 'GLN2'],
+            collect($satirlar)->filter(fn ($r) => is_array($r))->values()->map(fn ($r, $i) => [
+                $i + 1, $adlar[$r['gtin'] ?? ''] ?? '', $r['gtin'] ?? '', $r['sn'] ?? '', $r['karekod'] ?? '',
+                $r['aciklama'] ?? '', $r['uc'] ?? '', $r['gln1'] ?? '', $r['gln2'] ?? '',
+            ])->all(), 'Ürün Durum');
     }
 }

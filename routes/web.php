@@ -51,6 +51,7 @@ Route::middleware(['auth', 'musteri-gozu', 'kvkk'])->group(function () {
         Route::post('/ayarlar/its/test', [AyarController::class, 'itsTest'])->name('ayarlar.its.test');
         Route::get('/durum', [DurumController::class, 'form'])->name('durum');
         Route::post('/durum', [DurumController::class, 'sorgula'])->name('durum.sorgula');
+        Route::post('/durum/excel', [DurumController::class, 'excel'])->name('durum.excel');
         Route::post('/pts/paket/{paket}/dogrula', [DurumController::class, 'paket'])->name('pts.dogrula')->middleware('bildirim');
         Route::get('/pts', [PtsController::class, 'index'])->name('pts')->middleware('bildirim');
         Route::post('/pts/yukle', [PtsController::class, 'yukle'])->name('pts.yukle')->middleware('bildirim');

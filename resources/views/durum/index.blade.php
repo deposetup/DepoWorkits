@@ -11,6 +11,10 @@
 @foreach($hatalar as $h)<div class="alert alert-warning py-2">{{ $h }}</div>@endforeach
 @if(is_array($sonuc))
 @php($ozet = collect($sonuc)->groupBy('uc')->map->count())
+<form method="post" action="{{ route('durum.excel') }}" class="float-end ms-2">@csrf
+  <input type="hidden" name="veri" value="{{ json_encode($sonuc, JSON_UNESCAPED_UNICODE) }}">
+  <button class="btn btn-outline-success btn-sm"><i class="bi bi-file-earmark-excel"></i> Excel'e Aktar ({{ count($sonuc) }} ürün)</button>
+</form>
 <div class="mb-2 small">@foreach($ozet as $uc => $n)<span class="badge text-bg-{{ $uc === '00000' ? 'success' : 'secondary' }} me-1">{{ $uc ?: '—' }}: {{ $n }}</span>@endforeach</div>
 <table class="table table-sm bg-white"><thead><tr><th>GTIN</th><th>Seri</th><th>Durum</th><th>Son Sahip (GLN1)</th><th>GLN2</th></tr></thead><tbody>
 @forelse(array_slice($sonuc, 0, 300) as $r)
