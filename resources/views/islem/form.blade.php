@@ -29,6 +29,7 @@
   </div>
   @endif
   <button class="btn btn-primary mt-3" id="gonderBtn">Gönder</button>
+  @if($tur === 'satis')<button type="submit" class="btn btn-success mt-3 ms-1" id="ptsGonderBtn" title="Satışı bildirir; başarılı ürünler için PTS verisini de alıcı GLN'e otomatik gönderir"><i class="bi bi-send me-1"></i>PTS oluşturup gönder</button>@endif
 </form>
 @include('islem._ilerleme')
 <script>
@@ -39,9 +40,10 @@
   const satirlar=form.kodlar.value.split(/\r\n|\r|\n/).map(x=>x.trim()).filter(Boolean);
   if(!satirlar.length){alert('Önce karekod girin.');return}
   const gruplar=[];for(let i=0;i<satirlar.length;i+=GRUP)gruplar.push(satirlar.slice(i,i+GRUP));
-  if(!confirm(satirlar.length+' ürün için bildirim İTS\'e gönderilecek'+(gruplar.length>1?' ('+gruplar.length+' grup halinde)':'')+'. Onaylıyor musunuz?'))return;
+  const pts=!!(e.submitter&&e.submitter.id==='ptsGonderBtn');
+  if(!confirm(satirlar.length+' ürün için bildirim İTS\'e gönderilecek'+(gruplar.length>1?' ('+gruplar.length+' grup halinde)':'')+(pts?' ve başarılı olanların PTS verisi alıcı GLN\'e otomatik gönderilecek':'')+'. Onaylıyor musunuz?'))return;
   topluBildirim({adetler:gruplar.map(g=>g.length),ad:@json($baslik),btn:document.getElementById('gonderBtn'),
-   sonucUrl:@json(route('islem.sonuc', $tur)),karsiGln:form.karsi_gln?form.karsi_gln.value:'',
+   sonucUrl:@json(route('islem.sonuc', $tur)),karsiGln:form.karsi_gln?form.karsi_gln.value:'',ptsOto:pts,
    istek:(i,id)=>{const fd=new FormData(form);fd.set('kodlar',gruplar[i].join('\n'));fd.set('toplu_id',id);
     return fetch(form.action,{method:'POST',headers:{'Accept':'application/json'},body:fd})}});
  });
@@ -83,7 +85,10 @@
 @endif
 @if($geriAlinabilir && $basarili->isNotEmpty())<div class="small text-muted mt-2">@if($tur === 'ihracat')İTS iptali reddederse hata mesajı sonuç ekranında görünür.@else Geri alma yalnızca alıcı henüz Mal Alım bildirimi yapmadıysa mümkündür; aksi hâlde İTS reddeder ve hata mesajı sonuç ekranında görünür.@endif</div>@endif
 @if($tur === 'satis' && isset($sonuc))
-@if(isset($ptsGonderim) && $ptsGonderim)
+@if(isset($ptsGonderim) && $ptsGonderim && ! empty($ptsOto) && $ptsGonderim->durum !== 'bekliyor')
+@if($ptsGonderim->durum === 'gonderildi')<div class="alert alert-success mt-3"><i class="bi bi-send-check me-1"></i>PTS verisi gönderildi: Transfer No <b class="font-monospace">{{ $ptsGonderim->transfer_id }}</b> ({{ $ptsGonderim->adet }} ürün, alıcı {{ $ptsGonderim->alici_gln }}). @if(collect($sonuc['satirlar'])->contains('durum', 'hata'))Hatalı satırlar PTS'ye dahil edilmedi.@endif</div>
+@else<div class="alert alert-danger mt-3">PTS gönderilemedi: {{ $ptsGonderim->hata ?? 'bilinmeyen hata' }}. Kayıt <a href="{{ route('pts.gonderimler') }}">PTS Gönderimleri</a> ekranından tekrar denenebilir.</div>@endif
+@elseif(isset($ptsGonderim) && $ptsGonderim)
 <div class="card border-primary mt-3"><div class="card-header bg-primary text-white"><i class="bi bi-send me-1"></i>PTS verisi gönderimi</div>
 <div class="card-body">
   <p class="mb-2">Satış bildirimi @if(collect($sonuc['satirlar'])->contains('durum', 'hata'))<b>kısmen başarılı</b> (hatalı satırlar PTS'ye dahil değildir) @else<b>tamamen başarılı</b> @endif(Bildirim No: {{ $ptsGonderim->bildirim_id ?? '—' }}). Alıcının Mal Alım yapabilmesi için <b>{{ $ptsGonderim->adet }} ürünün</b> PTS verisini <b class="font-monospace">{{ $ptsGonderim->alici_gln }}</b> GLN'li paydaşa göndermek ister misiniz?</p>
