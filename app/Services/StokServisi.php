@@ -19,6 +19,9 @@ class StokServisi
     /** Hastane sarf bildirimlerinde İTS'e tek istekte gönderilen ürün sayısı. */
     public const SARF_GRUP = 500;
 
+    /** Satış bildiriminde İTS'e tek istekte gönderilen ürün sayısı (her grup için tek PTS paketi oluşur). */
+    public const SATIS_GRUP = 1000;
+
     /** Sarf için tek seferde seçilebilecek en fazla ürün. */
     public const SARF_AZAMI = 1000;
 
@@ -134,7 +137,7 @@ class StokServisi
         $bildirim = null;
         $basariliKalemler = [];
         // İTS tek istekte çok ürün kabul etmeyebilir; büyük listeler parçalara bölünür.
-        foreach (array_chunk($gonderilecek, in_array($tur, ['sarf', 'sarf_iptal'], true) ? self::SARF_GRUP : 100) as $parca) {
+        foreach (array_chunk($gonderilecek, in_array($tur, ['sarf', 'sarf_iptal'], true) ? self::SARF_GRUP : ($tur === 'satis' ? self::SATIS_GRUP : 100)) as $parca) {
             $sonuc = match ($tur) {
                 'kabul' => $this->its->malKabul($tenant, $parca),
                 'sarf' => $this->its->hastaneSarf($tenant, $parca),

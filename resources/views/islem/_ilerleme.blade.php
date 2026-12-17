@@ -1,4 +1,9 @@
 {{-- Tüm bildirim ekranları için yüzdeli ilerleme paneli. JS: topluBildirim({...}) --}}
+<div class="modal fade" id="ptsModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header bg-success text-white"><h5 class="modal-title"><i class="bi bi-send-check me-1"></i>PTS Transfer No</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><div id="ptsModalGovde"></div><div class="small text-muted mt-2">Bu numarayı alıcıya iletin; alıcı Mal Alım için PTS Sorgu ekranında kullanır.</div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-success" id="ptsKopyala"><i class="bi bi-clipboard me-1"></i>Kopyala</button><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button></div>
+</div></div></div>
 <div id="bildirimDurum" class="card mb-3 border-primary d-none"><div class="card-body">
   <div class="d-flex flex-wrap align-items-end gap-2 mb-2">
     <div><div class="small text-muted" id="bdBaslik">Bildirim durumu</div><div class="fs-2 fw-bold lh-1" id="bdYuzde">%0</div></div>
@@ -28,7 +33,7 @@ async function topluBildirim(o){
  liste.innerHTML=o.adetler.length>1?o.adetler.map((n,i)=>'<div class="d-flex gap-2 py-1 border-bottom"><span class="text-muted">Grup '+(i+1)+'/'+o.adetler.length+'</span><span>'+n+' ürün</span><span class="ms-auto text-muted" id="bdd'+i+'">Bekliyor</span></div>').join(''):'<div id="bdd0" class="text-muted">Gönderiliyor…</div>';
  kutu.scrollIntoView({behavior:'smooth',block:'center'});
  window.onbeforeunload=()=>'Bildirim sürüyor, sayfadan ayrılmayın.';
- let tamam=0,hatali=0,islenen=0,durdu=false;const tum=[];
+ let tamam=0,hatali=0,islenen=0,durdu=false;const tum=[],ptsler=[];
  for(let i=0;i<o.adetler.length;i++){
   const d=document.getElementById('bdd'+i);d.innerHTML='<span class="spinner-border spinner-border-sm me-1"></span>Gönderiliyor…';d.className=(o.adetler.length>1?'ms-auto ':'')+'text-primary';
   try{
@@ -36,8 +41,8 @@ async function topluBildirim(o){
    const j=await r.json().catch(()=>({message:'Sunucudan geçersiz yanıt ('+r.status+').'}));
    if(!r.ok)throw new Error(j.message||('Sunucu hatası (HTTP '+r.status+')'));
    const t=j.satirlar.filter(x=>x.durum==='tamam').length,h=j.satirlar.length-t;
-   tamam+=t;hatali+=h;tum.push(...j.satirlar);
-   d.innerHTML=(h?'<i class="bi bi-exclamation-triangle-fill text-warning"></i> ':'<i class="bi bi-check-circle-fill text-success"></i> ')+'Başarılı '+t+(h?' · Hatalı '+h:'')+(j.bildirim?' · Bildirim No '+esc(j.bildirim):'');
+   tamam+=t;hatali+=h;tum.push(...j.satirlar);if(j.pts)ptsler.push(j.pts);
+   d.innerHTML=(h?'<i class="bi bi-exclamation-triangle-fill text-warning"></i> ':'<i class="bi bi-check-circle-fill text-success"></i> ')+'Başarılı '+t+(h?' · Hatalı '+h:'')+(j.bildirim?' · Bildirim No '+esc(j.bildirim):'')+(j.pts?(j.pts.no?' · <b>PTS No '+esc(j.pts.no)+'</b>':' · <span class="text-danger">PTS gönderilemedi: '+esc(j.pts.hata)+'</span>'):'');
    d.className=(o.adetler.length>1?'ms-auto ':'')+(h?'text-warning':'text-success');
   }catch(err){
    hatali+=o.adetler[i];durdu=true;d.innerHTML='<i class="bi bi-x-circle-fill text-danger"></i> Hata: '+esc(err.message);d.className=(o.adetler.length>1?'ms-auto ':'')+'text-danger';
@@ -54,6 +59,13 @@ async function topluBildirim(o){
  ozet.textContent=islenen+' / '+toplam+' ürün işlendi · Başarılı: '+tamam+' · Hatalı: '+hatali;
  const hl=tum.filter(x=>x.durum!=='tamam');
  if(hl.length&&!durdu)hata.innerHTML='<div class="table-responsive"><table class="table table-sm table-danger mb-0"><tbody>'+hl.slice(0,200).map(x=>'<tr><td class="font-monospace small">'+esc(x.kod)+'</td><td>'+esc(x.mesaj)+'</td></tr>').join('')+'</tbody></table></div>'+(hl.length>200?'<div class="small text-muted">İlk 200 hata gösteriliyor; tümü için Excel\'e aktarın.</div>':'');
+ if(ptsler.length){
+  const noLar=ptsler.filter(p=>p.no).map(p=>p.no),gv=document.getElementById('ptsModalGovde');
+  gv.innerHTML=ptsler.map((p,i)=>'<div class="d-flex gap-2 py-1 border-bottom"><span class="text-muted">PTS '+(i+1)+' · '+p.adet+' ürün</span>'+(p.no?'<b class="font-monospace fs-5 ms-auto user-select-all">'+esc(p.no)+'</b>':'<span class="text-danger ms-auto">'+esc(p.hata)+'</span>')+'</div>').join('');
+  document.getElementById('ptsKopyala').style.display=noLar.length?'':'none';
+  document.getElementById('ptsKopyala').onclick=function(){navigator.clipboard.writeText(noLar.join(', '));this.textContent='Kopyalandı'};
+  if(window.bootstrap)new bootstrap.Modal(document.getElementById('ptsModal')).show();
+ }
  if(tum.length){
   const f=document.getElementById('bdSonuc');f.action=o.sonucUrl;document.getElementById('bdTopluId').value=topluId;
   document.getElementById('bdGln').value=o.karsiGln||'';document.getElementById('bdGeri').value=o.geri||'';

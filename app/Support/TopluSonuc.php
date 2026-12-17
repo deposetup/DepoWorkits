@@ -24,10 +24,11 @@ class TopluSonuc
         if (! $k) {
             return;
         }
-        $d = Cache::get($k, ['satirlar' => [], 'bildirim' => null, 'kalemler_ok' => []]);
+        $d = Cache::get($k, ['satirlar' => [], 'bildirim' => null, 'kalemler_ok' => [], 'pts_liste' => []]);
         $d['satirlar'] = array_merge($d['satirlar'], $sonuc['satirlar']);
         $d['bildirim'] = $sonuc['bildirim'] ?? $d['bildirim'];
         $d['kalemler_ok'] = array_merge($d['kalemler_ok'], $sonuc['kalemler_ok'] ?? []);
+        if (! empty($sonuc['pts'])) { $d['pts_liste'][] = $sonuc['pts']; }
         Cache::put($k, $d, now()->addHour());
     }
 

@@ -167,6 +167,37 @@ class PtsGonderimController extends Controller
         return back()->with('pts_no', $g->transfer_id)->with('pts_ozet', $g->adet.' ürün, alıcı '.$g->alici_gln.($hatalar ? '. '.count($hatalar).' satır okunamadığı için dahil edilmedi' : ''));
     }
 
+    /**
+     * Satış grubundan sonra başarılı ürünleri tek PTS paketi olarak alıcı GLN'e gönderir (yönlendirme yapmaz).
+     * @return array{no:?string,adet:int,hata:?string}
+     */
+    public static function grupGonder(\App\Models\User $user, string $aliciGln, array $kalemler, ?string $bildirimId): array
+    {
+        $tenant = $user->tenant;
+        if (! config('its.pts_gonderim') || ! config('its.yazma')) {
+            return ['no' => null, 'adet' => count($kalemler), 'hata' => 'PTS paket gönderimi bu ortamda etkin değil; gönderilmedi.'];
+        }
+        $g = PtsGonderim::create(PtsGonderim::mevcutAlanlar([
+            'tenant_id' => $tenant->id, 'user_id' => $user->id, 'alici_gln' => $aliciGln,
+            'alici_unvan' => PtsGonderim::unvanBul($aliciGln, $tenant->id), 'bildirim_id' => $bildirimId,
+            'adet' => count($kalemler), 'kalemler' => array_values($kalemler), 'durum' => 'gonderiliyor',
+        ]));
+        $belgeNo = 'DW'.$g->id.now()->format('Ymd');
+        try {
+            $xml = PtsXmlYazici::xml($tenant->gln, $aliciGln, $belgeNo, $g->kalemler, PtsXmlYazici::carrierLabel($tenant->gln, $g->id));
+            $sonuc = app(ItsClient::class)->ptsPaketGonder($tenant, $aliciGln, PtsXmlYazici::zip($xml, $belgeNo.'.xml'));
+        } catch (\Throwable $e) {
+            $g->update(PtsGonderim::mevcutAlanlar(['durum' => 'hata', 'hata' => mb_substr($e->getMessage(), 0, 500), 'belge_no' => $belgeNo]));
+            AuditLog::kaydet('pts_gonderim_hata', ['gonderim' => $g->id, 'alici' => $aliciGln]);
+
+            return ['no' => null, 'adet' => count($kalemler), 'hata' => $e->getMessage()];
+        }
+        $g->update(PtsGonderim::mevcutAlanlar(['durum' => 'gonderildi', 'transfer_id' => $sonuc['transferId'], 'md5' => $sonuc['md5'], 'gonderildi_at' => now(), 'hata' => null, 'belge_no' => $belgeNo]));
+        AuditLog::kaydet('pts_gonderim', ['gonderim' => $g->id, 'alici' => $aliciGln, 'adet' => $g->adet, 'transfer' => $sonuc['transferId']]);
+
+        return ['no' => (string) $sonuc['transferId'], 'adet' => $g->adet, 'hata' => null];
+    }
+
     public function vazgec(Request $request, PtsGonderim $gonderim)
     {
         abort_unless($gonderim->tenant_id === $request->user()->tenant_id, 404);

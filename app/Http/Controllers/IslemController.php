@@ -56,9 +56,15 @@ class IslemController extends Controller
 
         // Ekran gruplar halinde (JSON) çağırır; ilerleme tarayıcıda gösterilir, sonuçlar sunucuda birikir.
         if ($request->expectsJson()) {
+            $pts = null;
+            if ($tur === 'satis' && ! empty($sonuc['kalemler_ok']) && ! empty($v['karsi_gln'])) {
+                // Her bildirim grubundan sonra başarılı ürünler tek PTS paketi olarak gönderilir, tek PTS no oluşur.
+                $pts = PtsGonderimController::grupGonder($request->user(), $v['karsi_gln'], $sonuc['kalemler_ok'], $sonuc['bildirim']);
+                $sonuc['pts'] = $pts;
+            }
             \App\Support\TopluSonuc::ekle($request, $tur, $sonuc);
 
-            return response()->json(['satirlar' => $sonuc['satirlar'], 'bildirim' => $sonuc['bildirim']]);
+            return response()->json(['satirlar' => $sonuc['satirlar'], 'bildirim' => $sonuc['bildirim'], 'pts' => $pts]);
         }
 
         return $this->sonucEkrani($request, $tur, $sonuc, $v['karsi_gln'] ?? null);
@@ -88,7 +94,7 @@ class IslemController extends Controller
     {
         // Satışta başarılı olan ürünler için (bazı satırlar hata verse bile) PTS gönderimi kullanıcı onayına sunulur.
         $ptsGonderim = null;
-        if ($tur === 'satis' && ! empty($sonuc['kalemler_ok']) && $karsiGln && \Illuminate\Support\Facades\Schema::hasTable('pts_gonderimleri')) {
+        if ($tur === 'satis' && empty($sonuc['pts_liste']) && ! empty($sonuc['kalemler_ok']) && $karsiGln && \Illuminate\Support\Facades\Schema::hasTable('pts_gonderimleri')) {
             $ptsGonderim = PtsGonderim::create(PtsGonderim::mevcutAlanlar([
                 'tenant_id' => $request->user()->tenant_id, 'user_id' => $request->user()->id,
                 'alici_gln' => $karsiGln, 'alici_unvan' => PtsGonderim::unvanBul($karsiGln, $request->user()->tenant_id), 'bildirim_id' => $sonuc['bildirim'],

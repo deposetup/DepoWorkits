@@ -35,7 +35,7 @@
 @include('islem._ilerleme')
 <script>
 (function(){
- const sarf=@json(in_array($tur, ['sarf', 'sarf_iptal'])),GRUP=sarf?500:50,form=document.getElementById('islemForm');
+ const sarf=@json(in_array($tur, ['sarf', 'sarf_iptal'])),GRUP=sarf?500:(@json($tur==='satis')?1000:50),form=document.getElementById('islemForm');
  form.addEventListener('submit',function(e){
   if(e.submitter&&e.submitter.id==='ptsGonderBtn'){
    const n=form.kodlar.value.split(/\r\n|\r|\n/).map(x=>x.trim()).filter(Boolean).length;
@@ -91,7 +91,9 @@
 @endif
 @if($geriAlinabilir && $basarili->isNotEmpty())<div class="small text-muted mt-2">@if($tur === 'ihracat')İTS iptali reddederse hata mesajı sonuç ekranında görünür.@else Geri alma yalnızca alıcı henüz Mal Alım bildirimi yapmadıysa mümkündür; aksi hâlde İTS reddeder ve hata mesajı sonuç ekranında görünür.@endif</div>@endif
 @if($tur === 'satis' && isset($sonuc))
-@if(isset($ptsGonderim) && $ptsGonderim)
+@if(! empty($sonuc['pts_liste']))
+@include('islem._pts_liste', ['liste' => $sonuc['pts_liste']])
+@elseif(isset($ptsGonderim) && $ptsGonderim)
 <div class="card border-primary mt-3"><div class="card-header bg-primary text-white"><i class="bi bi-send me-1"></i>PTS verisi gönderimi</div>
 <div class="card-body">
   <p class="mb-2">Satış bildirimi @if(collect($sonuc['satirlar'])->contains('durum', 'hata'))<b>kısmen başarılı</b> (hatalı satırlar PTS'ye dahil değildir) @else<b>tamamen başarılı</b> @endif(Bildirim No: {{ $ptsGonderim->bildirim_id ?? '—' }}). Alıcının Mal Alım yapabilmesi için <b>{{ $ptsGonderim->adet }} ürünün</b> PTS verisini <b class="font-monospace">{{ $ptsGonderim->alici_gln }}</b> GLN'li paydaşa göndermek ister misiniz?</p>
