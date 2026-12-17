@@ -304,10 +304,10 @@ class StokController extends Controller
         abort_if(in_array($v['tur'], ['ihracat', 'ihracat_iptal'], true) && ! $request->user()->tenant->ihracatYapabilir(), 403, 'İhracat bildirimi yalnızca ihracat yetkisi olan paydaşlar (depo, üretici, ihracatçı, ihracata yetkili firma) içindir.');
         abort_if(in_array($v['tur'], ['devir', 'devir_iptal'], true) && ! $request->user()->tenant->devirYapabilir(), 403, 'Ecza depoları ve hastaneler Mal Devir kullanmaz.');
         if (in_array($v['tur'], ['satis', 'iade', 'devir'], true)) {
-            $request->validate(['karsi_gln' => 'required|digits:13']);
+            $request->validate(['karsi_gln' => 'required|digits:13'], ['karsi_gln.required' => 'Karşı paydaş GLN girin.', 'karsi_gln.digits' => 'Karşı paydaş GLN 13 haneli olmalı.']);
         }
         if (in_array($v['tur'], ['deaktive', 'deaktive_iptal'], true)) {
-            $request->validate(['sebep' => 'required']);
+            $request->validate(['sebep' => 'required'], ['sebep.required' => 'Deaktivasyon sebebi seçin.']);
         }
         if ($v['tur'] === 'ihracat') {
             $request->validate(['aciklama' => 'required|string|max:100'], ['aciklama.required' => 'İhracat için alıcı bilgisi zorunludur.']);

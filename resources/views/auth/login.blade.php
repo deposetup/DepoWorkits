@@ -10,13 +10,13 @@
 <style>
   @font-face { font-family: 'Orbit-B PL'; src: url('{{ asset('fonts/OrbitB-PL.ttf') }}') format('truetype'); font-display: swap; }
   .orbit { font-family: 'Orbit-B PL', system-ui, sans-serif; font-weight: 400; letter-spacing: .04em; }
-  :root { --lacivert: #0b2447; --lacivert2: #19376d; --vurgu: #5fd0ff; }
+  :root { --lacivert: #292929; --lacivert2: #428bca; --vurgu: #3892d4; }
   html, body { height: 100%; }
-  body { background: #f4f6fa; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f5f5f5; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   .sayfa { min-height: 100vh; display: flex; flex-direction: column; }
   .bolme { flex: 1; display: flex; }
   .sol { flex: 1.1; position: relative; overflow: hidden; color: #fff; padding: 3rem 3.5rem; display: none; flex-direction: column; justify-content: space-between;
-         background: radial-gradient(circle at 15% 10%, rgba(95,208,255,.22), transparent 45%), linear-gradient(160deg, var(--lacivert), #0d2b57 55%, var(--lacivert2)); }
+         background: radial-gradient(circle at 15% 10%, rgba(66,139,202,.30), transparent 45%), linear-gradient(160deg, var(--lacivert), #333333 55%, var(--lacivert2)); }
   .sol::after { content: ""; position: absolute; width: 520px; height: 520px; right: -180px; bottom: -200px; border-radius: 50%; border: 70px solid rgba(255,255,255,.04); }
   @media (min-width: 992px) { .sol { display: flex; } }
   .marka { display: flex; align-items: center; gap: .85rem; font-size: 2.1rem; line-height: 1; }
@@ -44,15 +44,15 @@
   @media (max-width: 575px) { .kurumsal { position: static; padding: 1rem 1.25rem 0; text-align: right; } .bolme { flex-direction: column; } .kurumsal img { height: 2.7rem; display: inline-block; } }
   @media (min-width: 992px) { .mobil-marka { display: none; } }
   .kutu h2 { font-weight: 700; color: var(--lacivert); font-size: 1.6rem; margin-bottom: .25rem; }
-  .kutu .aciklama { color: #6b7a99; margin-bottom: 1.75rem; }
-  .input-group-text { background: #fff; color: #6b7a99; }
+  .kutu .aciklama { color: #888888; margin-bottom: 1.75rem; }
+  .input-group-text { background: #fff; color: #888888; }
   .form-control { padding: .7rem .85rem; }
-  .form-control:focus { border-color: var(--lacivert2); box-shadow: 0 0 0 .2rem rgba(25,55,109,.15); }
+  .form-control:focus { border-color: var(--lacivert2); box-shadow: 0 0 0 .2rem rgba(66,139,202,.25); }
   .btn-giris { background: var(--lacivert); border-color: var(--lacivert); color: #fff; padding: .75rem; font-weight: 600; border-radius: .6rem; }
   .btn-giris:hover { background: var(--lacivert2); border-color: var(--lacivert2); color: #fff; }
   .guven { margin-top: 1.5rem; padding: .85rem 1rem; border-radius: .6rem; background: #eaf0fb; color: #3b4d73; font-size: .82rem; display: flex; gap: .6rem; }
   .guven i { color: var(--lacivert2); }
-  .alt-bilgi { border-top: 1px solid #e3e8f2; background: #fff; color: #6b7a99; font-size: .8rem; padding: .8rem 1.25rem; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; justify-content: space-between; }
+  .alt-bilgi { border-top: 1px solid #e0e0e0; background: #fff; color: #888888; font-size: .8rem; padding: .8rem 1.25rem; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; justify-content: space-between; }
 </style>
 </head>
 <body>

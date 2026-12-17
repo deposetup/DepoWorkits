@@ -36,12 +36,12 @@
 <style>
   .sl-sekme { display:flex; gap:.25rem; border-bottom:1px solid #dfe5f0; margin-bottom:1rem; overflow-x:auto; }
   .sl-sekme a { padding:.6rem 1rem; text-decoration:none; color:#5b6b8c; font-weight:500; border-bottom:3px solid transparent; white-space:nowrap; }
-  .sl-sekme a:hover { color:var(--lacivert); background:#eef2fa; }
+  .sl-sekme a:hover { color:var(--lacivert); background:#f5f5f5; }
   .sl-sekme a.aktif { color:var(--lacivert); border-bottom-color:var(--lacivert2); font-weight:700; }
   .sl-sekme .badge { font-weight:600; }
-  .sl-kart { border:1px solid #e3e8f2; border-radius:.75rem; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.05); }
-  .sl-baslik { font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:#6b7a99; font-weight:700; margin-bottom:.5rem; }
-  .sl-tablo th { font-size:.74rem; text-transform:uppercase; letter-spacing:.04em; color:#5b6b8c; background:#f4f6fa; white-space:nowrap; }
+  .sl-kart { border:1px solid #e0e0e0; border-radius:.75rem; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .sl-baslik { font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:#888888; font-weight:700; margin-bottom:.5rem; }
+  .sl-tablo th { font-size:.74rem; text-transform:uppercase; letter-spacing:.04em; color:#5b6b8c; background:#f5f5f5; white-space:nowrap; }
   .sl-tablo tbody tr { cursor:pointer; }
   .sl-tablo tbody tr:has(.sec:checked) { background:#e8f3ff; }
   .islem-btn { font-weight:600; } .islem-btn.active { box-shadow:0 0 0 .2rem rgba(11,36,71,.25); transform:translateY(-1px); }
@@ -242,6 +242,8 @@ function topluOnay(e){const n=document.querySelectorAll('.sec:checked').length;
  if(!n){alert('Önce ürün seçin.');return false}
  if(e&&e.submitter&&e.submitter.dataset.yerel)return true;
  const t=document.querySelector('.islem-btn.active'),tur=t.dataset.tur,sarf=['sarf','sarf_iptal'].includes(tur),bin=sarf||['deaktive','deaktive_iptal'].includes(tur);
+ if(['deaktive','deaktive_iptal'].includes(tur)&&!document.querySelector('#sebepAlan select').value){alert('Önce "Sebep seçin" listesinden deaktivasyon sebebini seçin.');return false}
+ if(['satis','iade','devir'].includes(tur)&&!/^\d{13}$/.test(document.getElementById('karsi_gln_input').value.trim())){alert('Karşı paydaş GLN (13 hane) girin.');return false}
  if(!bin&&n>100){alert('Bu işlem türünde tek seferde en fazla 100 ürün bildirilebilir.');return false}
  if(bin&&n>1000){alert('Tek seferde en fazla 1000 ürün bildirilebilir.');return false}
  const grup=sarf?500:50,ids=[...document.querySelectorAll('.sec:checked')].map(c=>c.value),gruplar=[];

@@ -8,15 +8,15 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <style>
-  body { background: #f4f6fa; min-height: 100vh; display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f5f5f5; min-height: 100vh; display: flex; flex-direction: column; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
-  .kutu { width: 100%; max-width: 28rem; background: #fff; border: 1px solid #e3e8f2; border-radius: .9rem; padding: 2rem; box-shadow: 0 8px 24px rgba(11,36,71,.08); }
-  .marka { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.2rem; color: #0b2447; margin-bottom: 1.25rem; }
-  .marka .logo { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: .65rem; background: #0b2447; color: #5fd0ff; }
-  h2 { font-size: 1.4rem; font-weight: 700; color: #0b2447; }
-  .btn-giris { background: #0b2447; border-color: #0b2447; color: #fff; padding: .7rem; font-weight: 600; border-radius: .6rem; }
-  .btn-giris:hover { background: #19376d; color: #fff; }
-  .alt-bilgi { border-top: 1px solid #e3e8f2; background: #fff; color: #6b7a99; font-size: .8rem; padding: .8rem 1.25rem; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; justify-content: space-between; }
+  .kutu { width: 100%; max-width: 28rem; background: #fff; border: 1px solid #e0e0e0; border-radius: .9rem; padding: 2rem; box-shadow: 0 8px 24px rgba(11,36,71,.08); }
+  .marka { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.2rem; color: #555555; margin-bottom: 1.25rem; }
+  .marka .logo { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: .65rem; background: #555555; color: #3892d4; }
+  h2 { font-size: 1.4rem; font-weight: 700; color: #555555; }
+  .btn-giris { background: #555555; border-color: #555555; color: #fff; padding: .7rem; font-weight: 600; border-radius: .6rem; }
+  .btn-giris:hover { background: #428bca; color: #fff; }
+  .alt-bilgi { border-top: 1px solid #e0e0e0; background: #fff; color: #888888; font-size: .8rem; padding: .8rem 1.25rem; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; justify-content: space-between; }
 </style>
 </head>
 <body>

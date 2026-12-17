@@ -129,7 +129,7 @@
   </div></div></div>
   @endif
 @endisset
-<div class="col-12 ozet" data-id="hizli" data-baslik="Hızlı Erişim"><h5 class="mt-3 mb-3" style="color:#0b2447;font-weight:700">Hızlı Erişim</h5>
+<div class="col-12 ozet" data-id="hizli" data-baslik="Hızlı Erişim"><h5 class="mt-3 mb-3" style="color:#555555;font-weight:700">Hızlı Erişim</h5>
 <div class="row g-3">
   @foreach($kisayol as [$ad, $acik, $ikon, $url])
   <div class="col-sm-6 col-xl-3"><a class="hizli" href="{{ $url }}"><span class="ikon"><i class="bi {{ $ikon }}"></i></span><span><strong>{{ $ad }}</strong><small>{{ $acik }}</small></span></a></div>

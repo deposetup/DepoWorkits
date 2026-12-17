@@ -59,12 +59,12 @@
   </div></div></div>
 </div>
 <style>
-  .ikon-yuvarlak { width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: .6rem; background: #e8f0ff; color: #19376d; }
-  .ikon-yuvarlak.buyuk { width: 3rem; height: 3rem; font-size: 1.4rem; background: linear-gradient(135deg, #0b2447, #19376d); color: #5fd0ff; }
-  .talep-kart { border: 0; border-top: 4px solid #5fd0ff; }
+  .ikon-yuvarlak { width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: .6rem; background: #e8f0ff; color: #428bca; }
+  .ikon-yuvarlak.buyuk { width: 3rem; height: 3rem; font-size: 1.4rem; background: linear-gradient(135deg, #555555, #428bca); color: #3892d4; }
+  .talep-kart { border: 0; border-top: 4px solid #3892d4; }
   .konu-secenek { display: flex; gap: .7rem; align-items: center; padding: .65rem .9rem; border: 1px solid #dfe5f2; border-radius: .6rem; cursor: pointer; transition: border-color .15s, background .15s; margin: 0; }
-  .konu-secenek:hover { border-color: #5fd0ff; background: #f6fbff; }
-  .konu-secenek:has(input:checked) { border-color: #19376d; background: #eef3ff; font-weight: 600; }
+  .konu-secenek:hover { border-color: #3892d4; background: #f6fbff; }
+  .konu-secenek:has(input:checked) { border-color: #428bca; background: #eef3ff; font-weight: 600; }
 </style>
 <script>
   (function () { var m = document.getElementById('mesaj'), c = document.getElementById('sayac'); if (!m) return; var g = function () { c.textContent = m.value.length; }; m.addEventListener('input', g); g(); })();
