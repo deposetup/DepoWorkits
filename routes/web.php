@@ -63,6 +63,7 @@ Route::middleware(['auth', 'musteri-gozu', 'kvkk'])->group(function () {
         Route::get('/pts/gonderimler', [\App\Http\Controllers\PtsGonderimController::class, 'index'])->name('pts.gonderimler')->middleware('bildirim');
         Route::post('/pts/gonderimler/{gonderim}/gonder', [\App\Http\Controllers\PtsGonderimController::class, 'gonder'])->name('pts.gonder')->middleware('bildirim');
         Route::post('/pts/gonderimler/{gonderim}/tekrar', [\App\Http\Controllers\PtsGonderimController::class, 'tekrar'])->name('pts.tekrar')->middleware('bildirim');
+        Route::post('/satis/pts', [\App\Http\Controllers\PtsGonderimController::class, 'satisPts'])->name('satis.pts')->middleware('bildirim');
         Route::post('/pts/gonderimler/{gonderim}/vazgec', [\App\Http\Controllers\PtsGonderimController::class, 'vazgec'])->name('pts.vazgec')->middleware('bildirim');
         Route::post('/kritik-miad', [StokController::class, 'ayarKaydet'])->name('kritik-miad.kaydet');
         Route::get('/manuel-ekle', [\App\Http\Controllers\ManuelEkleController::class, 'form'])->name('manuel.ekle')->middleware('bildirim');

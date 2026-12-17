@@ -70,7 +70,7 @@ class IslemController extends Controller
         abort_unless(isset(StokServisi::TURLER[$tur]), 404);
         abort_unless($request->user()->tenant_id, 403);
         $this->sarfYetkisi($tur);
-        $v = $request->validate(['toplu_id' => 'required|string', 'karsi_gln' => 'nullable|digits:13', 'geri' => 'nullable|in:stok', 'pts_oto' => 'nullable|in:1']);
+        $v = $request->validate(['toplu_id' => 'required|string', 'karsi_gln' => 'nullable|digits:13', 'geri' => 'nullable|in:stok']);
         $sonuc = \App\Support\TopluSonuc::al($request, $tur);
         if (! $sonuc) {
             $yon = ($v['geri'] ?? null) === 'stok' ? redirect()->route('stok.liste') : redirect()->route('islem', $tur);
@@ -81,10 +81,10 @@ class IslemController extends Controller
             return view('islem.form', ['tur' => $tur, 'baslik' => StokServisi::TURLER[$tur][2], 'sebepler' => StokServisi::DEAKTIVE_SEBEPLER, 'sonuc' => $sonuc, 'geri' => route('stok.liste')]);
         }
 
-        return $this->sonucEkrani($request, $tur, $sonuc, $v['karsi_gln'] ?? null, ($v['pts_oto'] ?? null) === '1');
+        return $this->sonucEkrani($request, $tur, $sonuc, $v['karsi_gln'] ?? null);
     }
 
-    private function sonucEkrani(Request $request, string $tur, array $sonuc, ?string $karsiGln, bool $ptsOto = false)
+    private function sonucEkrani(Request $request, string $tur, array $sonuc, ?string $karsiGln)
     {
         // Satışta başarılı olan ürünler için (bazı satırlar hata verse bile) PTS gönderimi kullanıcı onayına sunulur.
         $ptsGonderim = null;
@@ -96,17 +96,9 @@ class IslemController extends Controller
             ]));
         }
 
-        // "PTS oluşturup gönder" butonu: kullanıcının tıklaması onay sayılır; kayıt hemen PTS'e gönderilir.
-        if ($ptsOto && $ptsGonderim && config('its.pts_gonderim') && config('its.yazma')) {
-            $request->merge(['onay' => '1']);
-            app(\App\Http\Controllers\PtsGonderimController::class)->gonder($request, $ptsGonderim, app(\App\Services\Its\ItsClient::class));
-            session()->forget(['ok', 'hata', 'yeni_id']);
-            $ptsGonderim->refresh();
-        }
-
         return view('islem.form', [
             'tur' => $tur, 'baslik' => StokServisi::TURLER[$tur][2], 'sebepler' => StokServisi::DEAKTIVE_SEBEPLER, 'sonuc' => $sonuc,
-            'ptsGonderim' => $ptsGonderim, 'ptsOto' => $ptsOto, 'ptsAcik' => (bool) config('its.pts_gonderim') && (bool) config('its.yazma'),
+            'ptsGonderim' => $ptsGonderim, 'ptsAcik' => (bool) config('its.pts_gonderim') && (bool) config('its.yazma'),
         ]);
     }
 

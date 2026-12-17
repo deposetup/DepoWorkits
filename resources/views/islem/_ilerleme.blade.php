@@ -8,7 +8,7 @@
   <div id="bdGruplar" class="small"></div>
   <div id="bdHata" class="mt-2"></div>
   <div id="bdSon" class="mt-3 d-none d-flex flex-wrap gap-2">
-    <form id="bdSonuc" method="post" action="">@csrf<input type="hidden" name="toplu_id" id="bdTopluId"><input type="hidden" name="karsi_gln" id="bdGln"><input type="hidden" name="geri" id="bdGeri"><input type="hidden" name="pts_oto" id="bdPtsOto">
+    <form id="bdSonuc" method="post" action="">@csrf<input type="hidden" name="toplu_id" id="bdTopluId"><input type="hidden" name="karsi_gln" id="bdGln"><input type="hidden" name="geri" id="bdGeri">
       <button class="btn btn-primary"><i class="bi bi-card-checklist me-1"></i>Sonuç ekranını aç</button></form>
     <form id="bdExcel" method="post" action="{{ route('islem.sonuc-excel') }}" class="d-none">@csrf<input type="hidden" name="veri" id="bdVeri"><input type="hidden" name="baslik" id="bdExBaslik" value="">
       <button class="btn btn-outline-success"><i class="bi bi-file-earmark-excel me-1"></i>Excel'e aktar</button></form>
@@ -56,9 +56,8 @@ async function topluBildirim(o){
  if(hl.length&&!durdu)hata.innerHTML='<div class="table-responsive"><table class="table table-sm table-danger mb-0"><tbody>'+hl.slice(0,200).map(x=>'<tr><td class="font-monospace small">'+esc(x.kod)+'</td><td>'+esc(x.mesaj)+'</td></tr>').join('')+'</tbody></table></div>'+(hl.length>200?'<div class="small text-muted">İlk 200 hata gösteriliyor; tümü için Excel\'e aktarın.</div>':'');
  if(tum.length){
   const f=document.getElementById('bdSonuc');f.action=o.sonucUrl;document.getElementById('bdTopluId').value=topluId;
-  document.getElementById('bdGln').value=o.karsiGln||'';document.getElementById('bdPtsOto').value=o.ptsOto?'1':'';document.getElementById('bdGeri').value=o.geri||'';
+  document.getElementById('bdGln').value=o.karsiGln||'';document.getElementById('bdGeri').value=o.geri||'';
   document.getElementById('bdVeri').value=JSON.stringify(tum);document.getElementById('bdExBaslik').value=o.ad;xl.classList.remove('d-none');son.classList.remove('d-none');
-  if(o.ptsOto&&!durdu){f.submit();return}
  }
 }
 </script>

@@ -117,6 +117,56 @@ class PtsGonderimController extends Controller
             ->with('ok', $basariMesaji.': Yeni PTS Transfer No: '.$sonuc['transferId'].' ('.$g->adet.' ürün, alıcı '.$g->alici_gln.')'.($dislanan ? '. '.$dislanan.' ürün artık satıldı durumunda olmadığı için dahil edilmedi' : '').'.');
     }
 
+    /**
+     * Satış ekranındaki "PTS oluştur" butonu: İTS satış bildirimi YAPILMAZ. Yapıştırılan tüm karekodlar
+     * tek bir PTS paketi olarak alıcı GLN'e gönderilir ve tek Transfer No gösterilir.
+     */
+    public function satisPts(Request $request, ItsClient $its)
+    {
+        abort_unless($request->user()->tenant_id, 403);
+        abort_if(! $request->user()->tenant->satisYapabilir(), 403, 'Hastaneler satış yapamaz; yalnızca sarf ve iade bildirir.');
+        $v = $request->validate(
+            ['kodlar' => 'required|string|max:300000', 'karsi_gln' => 'required|digits:13'],
+            ['karsi_gln.required' => 'Alıcı paydaş GLN girin.', 'karsi_gln.digits' => 'Alıcı paydaş GLN 13 haneli olmalı.']
+        );
+        if (! config('its.pts_gonderim') || ! config('its.yazma')) {
+            return back()->withInput()->with('hata', 'PTS paket gönderimi bu ortamda henüz etkinleştirilmedi. Paket gönderilmedi.');
+        }
+
+        $kalemler = []; $hatalar = [];
+        foreach (preg_split('/\r\n|\r|\n/', $v['kodlar']) as $kod) {
+            $kod = trim($kod);
+            if ($kod === '') { continue; }
+            try {
+                $k = \App\Support\Gs1Parser::parse($kod);
+                if (! $k['seri']) { throw new \InvalidArgumentException('Seri no (21) yok.'); }
+                $kalemler[$k['gtin'].'/'.$k['seri']] = ['gtin' => $k['gtin'], 'sn' => $k['seri'], 'bn' => ($k['lot'] ?? null) ?: null, 'xd' => $k['skt'] ?? null];
+            } catch (\InvalidArgumentException $e) {
+                $hatalar[] = mb_substr($kod, 0, 60).' → '.$e->getMessage();
+            }
+        }
+        if (! $kalemler) {
+            return back()->withInput()->with('hata', 'Geçerli karekod bulunamadı.'.($hatalar ? ' '.$hatalar[0] : ''));
+        }
+
+        $tenantId = $request->user()->tenant_id;
+        $g = PtsGonderim::create(PtsGonderim::mevcutAlanlar([
+            'tenant_id' => $tenantId, 'user_id' => $request->user()->id,
+            'alici_gln' => $v['karsi_gln'], 'alici_unvan' => PtsGonderim::unvanBul($v['karsi_gln'], $tenantId),
+            'bildirim_id' => null, 'adet' => count($kalemler), 'kalemler' => array_values($kalemler), 'durum' => 'gonderiliyor',
+        ]));
+        AuditLog::kaydet('pts_satis_ekrani', ['gonderim' => $g->id, 'alici' => $g->alici_gln, 'adet' => $g->adet]);
+
+        $this->paketiGonder($request, $g, null, $its, 'PTS verisi gönderildi');
+        session()->forget(['ok', 'hata', 'yeni_id']);
+        $g->refresh();
+        if ($g->durum !== 'gonderildi') {
+            return back()->withInput()->with('hata', 'PTS gönderilemedi: '.($g->hata ?? 'bilinmeyen hata').' (kayıt PTS Gönderimleri ekranında)');
+        }
+
+        return back()->with('pts_no', $g->transfer_id)->with('pts_ozet', $g->adet.' ürün, alıcı '.$g->alici_gln.($hatalar ? '. '.count($hatalar).' satır okunamadığı için dahil edilmedi' : ''));
+    }
+
     public function vazgec(Request $request, PtsGonderim $gonderim)
     {
         abort_unless($gonderim->tenant_id === $request->user()->tenant_id, 404);
