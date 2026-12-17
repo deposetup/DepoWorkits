@@ -117,7 +117,8 @@ class StokServisi
                 if ($gereken === null && $kalem && $kalem->durum === 'stokta') {
                     throw new InvalidArgumentException('Ürün zaten stokta.');
                 }
-                if ($gereken !== null && (! $kalem || $kalem->durum !== $gereken)) {
+                // Satış İptal: satış uygulama dışında yapılmış olabilir; yerel durum aranmaz, doğrulamayı İTS yapar.
+                if ($tur !== 'satis_iptal' && $gereken !== null && (! $kalem || $kalem->durum !== $gereken)) {
                     throw new InvalidArgumentException('Ürün '.($gereken === 'stokta' ? 'stokta' : ($gereken === 'satis' ? 'satılmış durumda' : ($gereken === 'devir' ? 'devredilmiş durumda' : ($gereken === 'deaktive' ? 'deaktive edilmiş durumda' : ($gereken === 'ihracat' ? 'ihraç edilmiş durumda' : 'sarf edilmiş durumda'))))).' değil.');
                 }
                 if ($tur === 'kabul' && ($g['xd'] ?? null) && $g['xd'] < now()->toDateString()) {
