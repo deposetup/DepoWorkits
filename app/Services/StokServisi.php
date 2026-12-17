@@ -158,9 +158,13 @@ class StokServisi
 
                 if ($ok) {
                     $basariliKalemler[] = ['gtin' => $g['gtin'], 'sn' => $g['sn'], 'bn' => ($g['bn'] ?? null) ?: null, 'xd' => $g['xd'] ?? null];
+                    // Karekodda parti/SKT yoksa (ör. iptal ekranı) kayıtlı değerler silinmesin.
+                    $guncel = ['durum' => $yeni, 'son_islem_at' => now()];
+                    if (($g['bn'] ?? null) ?: null) { $guncel['bn'] = $g['bn']; }
+                    if ($g['xd'] ?? null) { $guncel['skt'] = $g['xd']; }
                     StokKalemi::updateOrCreate(
                         ['tenant_id' => $tenant->id, 'gtin' => $g['gtin'], 'sn' => $g['sn']],
-                        ['bn' => ($g['bn'] ?? null) ?: null, 'skt' => $g['xd'] ?? null, 'durum' => $yeni, 'son_islem_at' => now()]
+                        $guncel
                     );
                 }
                 Hareket::create([
