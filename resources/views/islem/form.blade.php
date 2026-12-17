@@ -86,7 +86,7 @@
 @if(isset($ptsGonderim) && $ptsGonderim)
 <div class="card border-primary mt-3"><div class="card-header bg-primary text-white"><i class="bi bi-send me-1"></i>PTS verisi gönderimi</div>
 <div class="card-body">
-  <p class="mb-2">Satış bildirimi <b>tamamen başarılı</b> (Bildirim No: {{ $ptsGonderim->bildirim_id ?? '—' }}). Alıcının Mal Alım yapabilmesi için <b>{{ $ptsGonderim->adet }} ürünün</b> PTS verisini <b class="font-monospace">{{ $ptsGonderim->alici_gln }}</b> GLN'li paydaşa göndermek ister misiniz?</p>
+  <p class="mb-2">Satış bildirimi @if(collect($sonuc['satirlar'])->contains('durum', 'hata'))<b>kısmen başarılı</b> (hatalı satırlar PTS'ye dahil değildir) @else<b>tamamen başarılı</b> @endif(Bildirim No: {{ $ptsGonderim->bildirim_id ?? '—' }}). Alıcının Mal Alım yapabilmesi için <b>{{ $ptsGonderim->adet }} ürünün</b> PTS verisini <b class="font-monospace">{{ $ptsGonderim->alici_gln }}</b> GLN'li paydaşa göndermek ister misiniz?</p>
   @if(! $ptsAcik)<div class="alert alert-warning small mb-2">PTS paket gönderimi bu ortamda henüz etkinleştirilmedi. Kayıt <a href="{{ route('pts.gonderimler') }}">PTS Gönderimleri</a> ekranında bekletilir; etkinleştirildiğinde oradan gönderebilirsiniz.</div>@endif
   <form method="post" action="{{ route('pts.gonder', $ptsGonderim) }}">@csrf
     <div class="col-md-5 mb-3"><label class="form-label small mb-1">İrsaliye / belge no (isteğe bağlı)</label><input name="belge_no" maxlength="30" class="form-control form-control-sm" placeholder="Boş bırakılırsa otomatik üretilir"></div>
@@ -97,7 +97,7 @@
   <div class="small text-muted mt-1">Satışı geri alırsanız bekleyen PTS kaydından ilgili ürünler otomatik çıkarılır. Gönderim yalnızca bir kez yapılır.</div>
 </div></div>
 @elseif(collect($sonuc['satirlar'])->contains('durum', 'hata'))
-<div class="alert alert-secondary small mt-3">Bazı satırlar hata verdiği için PTS gönderimi sunulmadı. PTS verisi yalnızca bildirimin tamamı başarılı olduğunda hazırlanır; hatalı ürünleri düzeltip tüm listeyi yeniden okutun.</div>
+<div class="alert alert-secondary small mt-3">Başarılı satır olmadığı için PTS gönderimi hazırlanmadı. PTS verisi yalnızca İTS'te satışı başarılı olan ürünler için hazırlanır.</div>
 @endif
 @endif
 @if(isset($geri))<a href="{{ $geri }}" class="btn btn-outline-secondary mt-3">Stok listesine dön</a>@endif

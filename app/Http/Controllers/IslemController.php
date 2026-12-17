@@ -86,10 +86,9 @@ class IslemController extends Controller
 
     private function sonucEkrani(Request $request, string $tur, array $sonuc, ?string $karsiGln)
     {
-        // PTS gönderimi yalnızca satış bildirimi TAMAMEN başarılıysa (hiç hatalı satır yok) kullanıcı onayına sunulur.
+        // Satışta başarılı olan ürünler için (bazı satırlar hata verse bile) PTS gönderimi kullanıcı onayına sunulur.
         $ptsGonderim = null;
-        $tamBasarili = $sonuc['satirlar'] !== [] && collect($sonuc['satirlar'])->every(fn ($s) => $s['durum'] === 'tamam');
-        if ($tur === 'satis' && $tamBasarili && ! empty($sonuc['kalemler_ok']) && $karsiGln && \Illuminate\Support\Facades\Schema::hasTable('pts_gonderimleri')) {
+        if ($tur === 'satis' && ! empty($sonuc['kalemler_ok']) && $karsiGln && \Illuminate\Support\Facades\Schema::hasTable('pts_gonderimleri')) {
             $ptsGonderim = PtsGonderim::create(PtsGonderim::mevcutAlanlar([
                 'tenant_id' => $request->user()->tenant_id, 'user_id' => $request->user()->id,
                 'alici_gln' => $karsiGln, 'alici_unvan' => PtsGonderim::unvanBul($karsiGln, $request->user()->tenant_id), 'bildirim_id' => $sonuc['bildirim'],
