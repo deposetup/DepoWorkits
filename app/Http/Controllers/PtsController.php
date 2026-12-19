@@ -203,6 +203,17 @@ class PtsController extends Controller
         return redirect()->route('pts.paket', $paket)->with('ok', $uyari);
     }
 
+    /** Müşterinin kendi PTS Havuzu (Arada Kalanlar) özetini temizler; paketler silinmez, ürünler stoğa alınmaz. */
+    public function havuzTemizle(Request $request)
+    {
+        $tid = $request->user()->tenant_id;
+        abort_unless($tid, 403);
+        $adet = PtsPaketi::where('tenant_id', $tid)->where('durum', 'indirildi')->update(['durum' => 'sifirlandi']);
+        \App\Models\AuditLog::kaydet('pts_havuz_temizle', ['tenant' => $tid, 'paket' => $adet]);
+
+        return back()->with('ok', 'PTS havuzu temizlendi ('.$adet.' paket havuzdan çıkarıldı).');
+    }
+
     public function paket(Request $request, PtsPaketi $paket)
     {
         abort_unless($paket->tenant_id === $request->user()->tenant_id, 404);
@@ -275,6 +286,9 @@ class PtsController extends Controller
                 $paket->durum = 'mal_alindi';
             }
             $paket->save();
+            if ($ilerleme['bitti']) {
+                \App\Models\CariHareket::malAlimKaydet($paket, $ilerleme);
+            }
 
             return response()->json($ilerleme);
         } finally {

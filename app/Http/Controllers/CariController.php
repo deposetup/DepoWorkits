@@ -54,6 +54,17 @@ class CariController extends Controller
         ];
     }
 
+    /** Cari kartı: bilgiler ve bu cariyle yapılan hareketler (şimdilik PTS ile Mal Alım). */
+    public function goster(Request $request, Cari $cari)
+    {
+        abort_unless($cari->tenant_id === $request->user()->tenant_id, 404);
+        $hareketler = \App\Models\CariHareket::tabloVar()
+            ? \App\Models\CariHareket::where(['tenant_id' => $cari->tenant_id, 'gln' => $cari->gln])->latest('tarih')->paginate(50)
+            : null;
+
+        return view('cari.goster', ['cari' => $cari, 'hareketler' => $hareketler, 'tipler' => PaydasController::TIPLER]);
+    }
+
     public function yeni(Request $request)
     {
         abort_unless($request->user()->tenant_id, 403);

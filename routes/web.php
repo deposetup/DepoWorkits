@@ -59,6 +59,7 @@ Route::middleware(['auth', 'musteri-gozu', 'kvkk'])->group(function () {
         Route::post('/pts/say', [PtsController::class, 'say'])->name('pts.say')->middleware('bildirim');
         Route::get('/pts/paket/{paket}', [PtsController::class, 'paket'])->name('pts.paket')->middleware('bildirim');
         Route::get('/pts/paket/{paket}/excel', [PtsController::class, 'excel'])->name('pts.excel')->middleware('bildirim');
+        Route::post('/pts/havuz-temizle', [PtsController::class, 'havuzTemizle'])->name('pts.havuz-temizle')->middleware('bildirim');
         Route::post('/pts/paket/{paket}/mal-alim', [PtsController::class, 'malAlim'])->name('pts.mal-alim')->middleware('bildirim');
         Route::get('/pts/gonderimler', [\App\Http\Controllers\PtsGonderimController::class, 'index'])->name('pts.gonderimler')->middleware('bildirim');
         Route::post('/pts/gonderimler/{gonderim}/gonder', [\App\Http\Controllers\PtsGonderimController::class, 'gonder'])->name('pts.gonder')->middleware('bildirim');
@@ -75,6 +76,7 @@ Route::middleware(['auth', 'musteri-gozu', 'kvkk'])->group(function () {
         Route::get('/cariler/ara', [\App\Http\Controllers\CariController::class, 'ara'])->name('cari.ara');
         Route::get('/cariler/yeni', [\App\Http\Controllers\CariController::class, 'yeni'])->name('cari.yeni');
         Route::post('/cariler/yeni', [\App\Http\Controllers\CariController::class, 'olustur'])->name('cari.olustur');
+        Route::get('/cariler/{cari}', [\App\Http\Controllers\CariController::class, 'goster'])->whereNumber('cari')->name('cari.goster');
         Route::get('/cariler/{cari}/duzelt', [\App\Http\Controllers\CariController::class, 'duzelt'])->name('cari.duzelt');
         Route::post('/cariler/{cari}/duzelt', [\App\Http\Controllers\CariController::class, 'guncelle'])->name('cari.guncelle');
         Route::post('/cariler', [\App\Http\Controllers\CariController::class, 'ekle'])->name('cari.ekle');

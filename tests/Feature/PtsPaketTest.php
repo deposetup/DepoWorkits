@@ -78,6 +78,17 @@ class PtsPaketTest extends TestCase
             ->assertJson(['toplam' => 2, 'islenen' => 2, 'basarili' => 2, 'hatali' => 0, 'bitti' => true]);
         $this->assertSame(2, StokKalemi::where('durum', 'stokta')->count());
         $this->assertSame('mal_alindi', $p->fresh()->durum);
+
+        // Mal Alım, gönderen cariye hareket olarak yazılır; tekrar çağrı kaydı çoğaltmaz.
+        $cari = \App\Models\Cari::where('tenant_id', $u->tenant_id)->first();
+        $this->postJson("/pts/paket/{$p->id}/mal-alim", ['basla' => 1])->assertOk();
+        $this->assertSame(1, \App\Models\CariHareket::count());
+        $h = \App\Models\CariHareket::first();
+        $this->assertSame(['mal_alim', '8680001000022', 2], [$h->tur, $h->gln, $h->adet]);
+        $this->assertSame($cari?->id, $h->cari_id);
+        if ($cari) {
+            $this->get(route('cari.goster', $cari))->assertOk()->assertSee('Mal Alım')->assertSee('100004870');
+        }
     }
 
     public function test_sorgu_listesinde_kutu_sayisi_endpointi_adet_doner(): void

@@ -93,7 +93,7 @@
 </div></div>
 @endisset
 @isset($pts)
-  <div class="col-lg-7 ozet" data-id="pts" data-baslik="PTS Havuzu"><div class="card h-100"><div class="card-header bg-white fw-semibold"><i class="bi bi-inbox me-1"></i>PTS Havuzu: Arada Kalanlar</div><div class="card-body">
+  <div class="col-lg-7 ozet" data-id="pts" data-baslik="PTS Havuzu"><div class="card h-100"><div class="card-header bg-white fw-semibold"><i class="bi bi-inbox me-1"></i>PTS Havuzu: Arada Kalanlar @if($pts['bekleyen_paket'])<form method="post" action="{{ route('pts.havuz-temizle') }}" class="float-end" onsubmit="return confirm('PTS Havuzu temizlenecek: {{ $pts['bekleyen_paket'] }} bekleyen paket havuzdan çıkarılır. Ürünler stoğa alınmaz, Mal Alım bildirimi yapılmaz. Emin misiniz?')">@csrf<button class="btn btn-sm btn-outline-secondary"><i class="bi bi-eraser me-1"></i>Temizle</button></form>@endif</div><div class="card-body">
     <div class="row text-center mb-3">
       <div class="col"><div class="fs-3 {{ $pts['bekleyen_paket'] ? 'text-warning' : 'text-success' }}">{{ $pts['bekleyen_paket'] }}</div><div class="small text-muted">Mal Alım bekleyen paket</div></div>
       <div class="col"><div class="fs-3">{{ $pts['bekleyen_urun'] }}</div><div class="small text-muted">Bekleyen ürün</div></div>

@@ -39,4 +39,14 @@ class PtsGonderim extends Model
 
         return is_array($c) && ($c['bulundu'] ?? false) ? ($c['unvan'] ?? null) : null;
     }
+
+    /** Satış bildirimi yapılmış (İTS bildirim no'lu) son gönderimler; PTS no ile birlikte listelenir. */
+    public static function sonSatislar(int $tenantId, int $limit = 100)
+    {
+        if (! Schema::hasTable('pts_gonderimleri')) {
+            return collect();
+        }
+
+        return static::where('tenant_id', $tenantId)->whereNotNull('bildirim_id')->latest('id')->limit($limit)->get();
+    }
 }

@@ -112,4 +112,19 @@
 @endif
 @if(isset($geri))<a href="{{ $geri }}" class="btn btn-outline-secondary mt-3">Stok listesine dön</a>@endif
 @endisset
+@if($tur === 'satis')
+@php($sonSatislar = \App\Models\PtsGonderim::sonSatislar(auth()->user()->tenant_id))
+<div class="card mt-4"><div class="card-header fw-semibold"><i class="bi bi-clock-history me-1"></i>Satış bildirimi yapılanlar <small class="text-muted fw-normal">(son {{ $sonSatislar->count() }} kayıt)</small></div>
+@if($sonSatislar->isEmpty())<div class="card-body text-muted small">Henüz satış kaydı yok.</div>
+@else<div class="table-responsive"><table class="table table-sm table-hover mb-0 align-middle">
+<thead><tr><th>Tarih</th><th>Alıcı</th><th class="text-end">Ürün</th><th>Bildirim No</th><th>PTS Transfer No</th><th>Durum</th></tr></thead>
+@foreach($sonSatislar as $g)
+<tr><td class="small">{{ $g->created_at?->format('d.m.Y H:i') }}</td>
+<td><span class="font-monospace small">{{ $g->alici_gln }}</span>@if($g->alici_unvan)<br><small class="text-muted">{{ $g->alici_unvan }}</small>@endif</td>
+<td class="text-end">{{ $g->adet }}</td><td class="font-monospace small">{{ $g->bildirim_id }}</td>
+<td>@if($g->transfer_id)<b class="font-monospace user-select-all">{{ $g->transfer_id }}</b>@else<span class="text-muted">—</span>@endif</td>
+<td>@switch($g->durum)@case('gonderildi')<span class="badge text-bg-success">PTS gönderildi</span>@break @case('hata')<span class="badge text-bg-danger" title="{{ $g->hata }}">PTS hatası</span>@break @case('vazgecildi')<span class="badge text-bg-secondary">PTS gönderilmedi</span>@break @default<span class="badge text-bg-warning">PTS bekliyor</span>@endswitch</td></tr>
+@endforeach
+</table></div>@endif</div>
+@endif
 @endsection
